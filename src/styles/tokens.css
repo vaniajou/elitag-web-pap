@@ -18,16 +18,16 @@
   --color-on-primary: #ffffff;       /* Teks di atas warna-utama/dasar (7.14:1) */
 
   /* Gradien khusus lengkungan header layar Masuk (E01) */
-  --gradient-header: linear-gradient(135deg, #c1121f 0%, #800000 100%);
+  --gradient-header: linear-gradient(135deg, #c1121f 0%, #8B0000 100%);
 
   /* ------------------------------------------------------------------------
      2. WARNA — Teks & Netral (Abu-Abu Berona, menghindari #000000 murni)
      ------------------------------------------------------------------------ */
-  --color-text-primary: #14101e;     /* Figma: teks/utama */
-  --color-text-muted: #4a4458;       /* Figma: teks/pendukung (VERIFIKASI FIGMA) */
+  --color-text-primary: 	#1A1C1E;     /* Figma: teks/utama */
+  --color-text-muted: #44474E;       /* Figma: teks/pendukung (VERIFIKASI FIGMA) */
   --color-text-disabled: #7d778a;    /* Teks keadaan nonaktif */
 
-  --color-border: #e0e2e9;           /* Figma: garis/pemisah (VERIFIKASI FIGMA) */
+  --color-border: #E0E2EC;           /* Figma: garis/pemisah (VERIFIKASI FIGMA) */
   --color-border-strong: #c2c5d1;    /* Garis tepi input saat hover */
 
   --color-bg-page: #f8f9fa;          /* Figma: latar/halaman */
@@ -74,10 +74,11 @@
 
   /* Skala Ukuran (6 ukuran, VERIFIKASI FIGMA selain 24px & 16px) */
   --font-size-page-title: 1.5rem;      /* 24px — judul-halaman (Figma) */
-  --font-size-section-title: 1.25rem;  /* 20px — judul-bagian */
-  --font-size-card-title: 1.125rem;    /* 18px — judul-kartu */
+  --font-size-section-title: 1.125rem; /* 18px */
+  --font-size-card-title: 1rem;        /* 16px */
   --font-size-body: 1rem;              /* 16px — teks-isi (Figma) */
   --font-size-supporting: 0.875rem;    /* 14px — teks-pendukung & label */
+  --font-size-label: 1rem;             /* 16px sesuai Figma */
   --font-size-caption: 0.75rem;        /* 12px — keterangan kecil / badge */
 
   /* Rasio Tinggi Baris (tanpa satuan agar fleksibel mengikuti ukuran huruf) */
