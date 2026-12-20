@@ -34,12 +34,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #1f1f1f; /* Abu-abu sangat gelap sesuai desain video E06, bukan #000000 */
+  background-color: var(--color-media-bg);
   transition: background-color var(--transition-normal);
 }
 
 .page-material__video-stage--playing {
-  background-color: #2b2438;
+  background-color: var(--color-media-bg-active);
 }
 
 .page-material__play-btn {
@@ -78,7 +78,7 @@
   bottom: var(--space-12);
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-sm);
-  background-color: rgba(20, 16, 30, 0.8);
+  background-color: var(--color-overlay-badge);
   color: var(--color-on-primary);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
@@ -266,84 +266,3 @@
   box-shadow: var(--elevation-2);
 }
 
-/* Panel simulasi 4 state */
-.page-material__demo-bar {
-  margin-top: var(--space-8);
-  padding: var(--space-12) var(--space-16);
-  border: var(--border-width-thin) dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-surface);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-
-.page-material__demo-label {
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-}
-
-.page-material__demo-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-
-.page-material__demo-btn {
-  min-height: 36px;
-  padding: var(--space-4) var(--space-12);
-  border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg-page);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.page-material__demo-btn--active {
-  background-color: var(--color-primary-bg);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.page-material__demo-btn:focus-visible {
-  outline: var(--border-width-medium) solid var(--color-focus-ring);
-}
-
-/* Breakpoint Desktop (>= 840px): 2 kolom (Video & Bacaan kiri, Berkas & Aksi kanan) */
-@media (min-width: 840px) {
-  .page-material {
-    gap: var(--space-32);
-  }
-
-  .page-material__layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    align-items: start;
-    gap: var(--space-24);
-  }
-
-  .page-material__main {
-    gap: var(--space-24);
-  }
-
-  .page-material__side {
-    position: sticky;
-    top: var(--space-32);
-    gap: var(--space-24);
-  }
-
-  .page-material__video-meta,
-  .page-material__card {
-    padding: var(--space-24);
-  }
-
-  .page-material__section-title {
-    font-size: var(--font-size-section-title);
-  }
-}

@@ -149,30 +149,3 @@
   color: var(--color-text-primary);
 }
 
-/* Breakpoint Desktop (>= 840px): 2 kolom (detail kiri + panel aksi sticky kanan) */
-@media (min-width: 840px) {
-  .page-preview {
-    gap: var(--space-32);
-  }
-
-  .page-preview__layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: var(--space-24);
-  }
-
-  .page-preview__primary {
-    gap: var(--space-24);
-  }
-
-  .page-preview__card,
-  .page-preview__action-card {
-    padding: var(--space-24);
-  }
-
-  .page-preview__action-panel {
-    position: sticky;
-    top: var(--space-32);
-  }
-}

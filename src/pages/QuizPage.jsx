@@ -1,8 +1,7 @@
-import './QuizPage.css';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Skeleton } from '../components/atoms';
 import { EmptyState, ErrorState, PageHeader } from '../components/molecules';
-import { ConfirmDialog } from '../components/organisms';
+import { ConfirmDialog, QuizNavigator } from '../components/organisms';
 import { AppLayoutTemplate } from '../components/templates';
 import {
   MOCK_COURSE_CATALOG,
@@ -476,70 +475,6 @@ export function QuizPage({
     onBack?.();
   }
 
-  /* Helper simulasi cepat untuk semua tampilan Figma E09 dan 4 state data */
-  function applyDemoMode(mode) {
-    setSubmitWarning('');
-    setIsConfirmOpen(false);
-    setIsResultModalOpen(false);
-
-    if (mode === 'list') {
-      setViewState('normal');
-      setScreenMode('list');
-    } else if (mode === 'playing') {
-      setSelectedQuizId('act-pw-q1');
-      setCurrentIndex(0);
-      setSecondsLeft(45 * 60 + 12);
-      setViewState('normal');
-      setScreenMode('playing');
-    } else if (mode === 'popup-confirm') {
-      setSelectedQuizId('act-pw-q1');
-      setCurrentIndex(0);
-      setSecondsLeft(45 * 60 + 12);
-      setViewState('normal');
-      setScreenMode('playing');
-      setIsConfirmOpen(true);
-    } else if (mode === 'popup-result') {
-      setSelectedQuizId('act-pw-q1');
-      setViewState('normal');
-      const existing = resultsByQuiz['act-pw-q1'];
-      if (!existing) {
-        const sampleAnswers = {
-          'q-e09-1': 'a',
-          'q-e09-2': 'b',
-          'q-e09-3': 'b',
-          'q-e09-4': 'c',
-          'q-e09-5': 'a',
-        };
-        setAnswersByQuiz((prev) => ({
-          ...prev,
-          'act-pw-q1': sampleAnswers,
-        }));
-        const targetQuiz = FIGMA_QUIZ_CATALOG[0];
-        let correctCount = 0;
-        targetQuiz.questions.forEach((q) => {
-          if (sampleAnswers[q.id] === q.correctOptionId) correctCount += 1;
-        });
-        setResultsByQuiz((prev) => ({
-          ...prev,
-          'act-pw-q1': {
-            quizId: targetQuiz.id,
-            quizTitle: targetQuiz.title,
-            score: Math.round((correctCount / targetQuiz.questions.length) * 100),
-            correctCount,
-            wrongCount: targetQuiz.questions.length - correctCount,
-            totalQuestions: targetQuiz.questions.length,
-            passed: true,
-            elapsedText: '14:48',
-            answers: sampleAnswers,
-          },
-        }));
-      }
-      setScreenMode('review');
-      setIsResultModalOpen(true);
-    } else if (mode === 'loading' || mode === 'empty' || mode === 'error') {
-      setViewState(mode);
-    }
-  }
 
   const pageTitle =
     screenMode === 'list' ? 'Pengerjaan Kuis' : activeQuiz.title;
@@ -702,56 +637,12 @@ export function QuizPage({
                 </div>
 
                 {/* Bar Navigasi Nomor Soal Horizontal (1 2 3 4 5) */}
-                <nav
-                  className="page-quiz__number-nav"
-                  aria-label="Navigasi nomor soal kuis"
-                >
-                  <div className="page-quiz__number-strip">
-                    {activeQuiz.questions.map((question, index) => {
-                      const isActive = index === safeIndex;
-                      const isAnswered = Boolean(answers[question.id]);
-
-                      const pillClasses = [
-                        'page-quiz__num-btn',
-                        isActive ? 'page-quiz__num-btn--active' : '',
-                        !isActive && isAnswered
-                          ? 'page-quiz__num-btn--answered'
-                          : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ');
-
-                      return (
-                        <button
-                          key={question.id}
-                          type="button"
-                          className={pillClasses}
-                          aria-current={isActive ? 'step' : undefined}
-                          aria-label={`Soal ${index + 1}${
-                            isActive
-                              ? ' (sedang dibuka)'
-                              : isAnswered
-                                ? ' (sudah dijawab)'
-                                : ' (belum dijawab)'
-                          }`}
-                          onClick={() => setCurrentIndex(index)}
-                        >
-                          <span>{index + 1}</span>
-                          {isAnswered && !isActive && (
-                            <span
-                              className="page-quiz__num-dot"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <p className="page-quiz__progress-text">
-                    {answeredCount} dari {totalQuestions} soal terjawab
-                  </p>
-                </nav>
+                <QuizNavigator
+                  questions={activeQuiz.questions}
+                  answers={answers}
+                  currentIndex={safeIndex}
+                  onSelectIndex={setCurrentIndex}
+                />
 
                 {/* Kartu Soal Aktif (Satu soal per layar sesuai Figma) */}
                 <fieldset className="page-quiz__question-card">
@@ -978,67 +869,6 @@ export function QuizPage({
           </>
         )}
 
-        {/* Panel Simulasi Lengkap untuk Demo & Pengujian E09 */}
-        <aside
-          className="page-quiz__demo-bar"
-          aria-label="Simulasi tampilan dan 4 keadaan data halaman E09"
-        >
-          <span className="page-quiz__demo-label">Simulasi State E09:</span>
-          <div className="page-quiz__demo-actions">
-            {[
-              {
-                key: 'list',
-                label: 'Daftar Kuis',
-                active: viewState === 'normal' && screenMode === 'list',
-              },
-              {
-                key: 'playing',
-                label: 'Soal Aktif',
-                active:
-                  viewState === 'normal' &&
-                  screenMode === 'playing' &&
-                  !isConfirmOpen,
-              },
-              {
-                key: 'popup-confirm',
-                label: 'Pop-up Kirim',
-                active: viewState === 'normal' && isConfirmOpen,
-              },
-              {
-                key: 'popup-result',
-                label: 'Pop-up Hasil',
-                active: viewState === 'normal' && isResultModalOpen,
-              },
-              {
-                key: 'loading',
-                label: 'Loading',
-                active: viewState === 'loading',
-              },
-              {
-                key: 'empty',
-                label: 'Kosong',
-                active: viewState === 'empty',
-              },
-              {
-                key: 'error',
-                label: 'Galat',
-                active: viewState === 'error',
-              },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-quiz__demo-btn ${
-                  item.active ? 'page-quiz__demo-btn--active' : ''
-                }`}
-                aria-pressed={item.active}
-                onClick={() => applyDemoMode(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
 
         {/* Pop Up Konfirmasi Kirim Kuis (Persis E09 - Pengerjaan Kuis Pop Up.pdf) */}
         <ConfirmDialog

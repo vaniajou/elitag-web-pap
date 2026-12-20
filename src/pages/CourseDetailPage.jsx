@@ -129,6 +129,7 @@ function getActivityIcon(type) {
 
 export function CourseDetailPage({
   course,
+  completedMaterialIds = [],
   logoSrc = '',
   onNavigate,
   onBack,
@@ -250,27 +251,27 @@ export function CourseDetailPage({
               </h3>
 
               <div className="page-course__list">
-              {courseContent.featuredActivities.map((activity) => (
-                <ActivityItem
-                  key={activity.id}
-                  title={activity.title}
-                  subtitle={activity.subtitle}
-                  badgeLabel={activity.badgeLabel}
-                  badgeTone={activity.badgeTone}
-                  icon={getActivityIcon(activity.type)}
-                  onClick={() => handleActivityClick(activity)}
-                />
-              ))}
+                {courseContent.featuredActivities.map((activity) => (
+                  <ActivityItem
+                    key={activity.id}
+                    title={activity.title}
+                    subtitle={activity.subtitle}
+                    badgeLabel={activity.badgeLabel}
+                    badgeTone={activity.badgeTone}
+                    icon={getActivityIcon(activity.type)}
+                    onClick={() => handleActivityClick(activity)}
+                  />
+                ))}
 
-              <ActivityItem
-                title="Nilai & Umpan Balik Kelas"
-                subtitle="Lihat rekap skor tugas, kuis, dan catatan dosen"
-                badgeLabel="Nilai"
-                badgeTone="berhasil"
-                icon={<QuizIcon />}
-                onClick={() => onOpenGrades?.(activeCourse)}
-              />
-            </div>
+                <ActivityItem
+                  title="Nilai & Umpan Balik Kelas"
+                  subtitle="Lihat rekap skor tugas, kuis, dan catatan dosen"
+                  badgeLabel="Nilai"
+                  badgeTone="berhasil"
+                  icon={<QuizIcon />}
+                  onClick={() => onOpenGrades?.(activeCourse)}
+                />
+              </div>
             </section>
 
             <section
@@ -285,22 +286,25 @@ export function CourseDetailPage({
               </h3>
 
               <div className="page-course__list">
-                {courseContent.meetings.map((meeting) => (
-                  <ActivityItem
-                    key={meeting.id}
-                    title={meeting.title}
-                    subtitle={meeting.subtitle}
-                    badgeLabel={meeting.statusLabel}
-                    badgeTone={meeting.statusTone}
-                    icon={<BookIcon />}
-                    onClick={() =>
-                      onOpenMaterial?.({
-                        course: activeCourse,
-                        material: meeting,
-                      })
-                    }
-                  />
-                ))}
+                {courseContent.meetings.map((meeting) => {
+                  const isCompleted = completedMaterialIds.includes(meeting.id);
+                  return (
+                    <ActivityItem
+                      key={meeting.id}
+                      title={meeting.title}
+                      subtitle={meeting.subtitle}
+                      badgeLabel={isCompleted ? 'Selesai' : meeting.statusLabel}
+                      badgeTone={isCompleted ? 'berhasil' : meeting.statusTone}
+                      icon={<BookIcon />}
+                      onClick={() =>
+                        onOpenMaterial?.({
+                          course: activeCourse,
+                          material: meeting,
+                        })
+                      }
+                    />
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -341,7 +345,8 @@ export function CourseDetailPage({
                 Keanggotaan Kelas
               </h3>
               <p className="page-course__danger-desc">
-                Anda dapat keluar dari kelas ini bila salah memilih kelas pada KRS.
+                Anda dapat keluar dari kelas ini bila salah memilih kelas pada
+                KRS.
               </p>
               <Button
                 variant="tersier"
@@ -354,35 +359,6 @@ export function CourseDetailPage({
           </aside>
         </div>
 
-        {/* Panel Simulasi State E05 */}
-        <aside
-          className="page-course__demo-bar"
-          aria-label="Simulasi keadaan layar E05 Halaman Kelas"
-        >
-          <span className="page-course__demo-label">Simulasi State E05:</span>
-          <div className="page-course__demo-actions">
-            <button
-              type="button"
-              className={`page-course__demo-btn ${
-                !isLeaveDialogOpen ? 'page-course__demo-btn--active' : ''
-              }`}
-              aria-pressed={!isLeaveDialogOpen}
-              onClick={() => setIsLeaveDialogOpen(false)}
-            >
-              Normal
-            </button>
-            <button
-              type="button"
-              className={`page-course__demo-btn ${
-                isLeaveDialogOpen ? 'page-course__demo-btn--active' : ''
-              }`}
-              aria-pressed={isLeaveDialogOpen}
-              onClick={() => setIsLeaveDialogOpen(true)}
-            >
-              Pop-up Keluar Kelas
-            </button>
-          </div>
-        </aside>
 
         {/* Dialog Konfirmasi Keluar dari Kelas (E05 Pop Up) */}
         <ConfirmDialog

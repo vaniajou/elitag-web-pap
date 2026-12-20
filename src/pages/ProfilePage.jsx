@@ -306,32 +306,6 @@ export function ProfilePage({
     onLogout?.();
   }
 
-  /* Simulasi 4 state E10: Normal, Loading, Kosong, Galat (sesuai E10 - Profil Galat.pdf) */
-  function applySimulation(mode) {
-    setSuccessMessage('');
-    setIsLogoutDialogOpen(false);
-
-    if (mode === 'normal') {
-      setViewState('normal');
-      setFormErrors({});
-      setActivePanel('overview');
-    } else if (mode === 'loading') {
-      setViewState('loading');
-    } else if (mode === 'empty') {
-      setViewState('empty');
-    } else if (mode === 'error') {
-      setViewState('error');
-      setActivePanel('edit');
-      setFormValues({
-        name: studentProfile.name,
-        email: 'raka.pratama@gm',
-        phone: studentProfile.phone || '081234567890',
-      });
-      setFormErrors({
-        email: 'Format email tidak valid.',
-      });
-    }
-  }
 
   return (
     <AppLayoutTemplate
@@ -792,33 +766,6 @@ export function ProfilePage({
           </div>
         )}
 
-        {/* Panel Simulasi 4 State E10 */}
-        <aside
-          className="page-profile__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E10 Profil"
-        >
-          <span className="page-profile__demo-label">Simulasi State E10:</span>
-          <div className="page-profile__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-profile__demo-btn ${
-                  viewState === item.key ? 'page-profile__demo-btn--active' : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => applySimulation(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
 
         {/* Dialog Konfirmasi Keluar dari Akun */}
         <ConfirmDialog

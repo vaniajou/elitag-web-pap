@@ -1,0 +1,92 @@
+.atom-toast {
+  position: fixed;
+  top: var(--space-16);
+  right: var(--space-16);
+  left: var(--space-16);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--elevation-3);
+  font-size: var(--font-size-supporting);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+@media (min-width: 600px) {
+  .atom-toast {
+    left: auto;
+    max-width: 420px;
+  }
+}
+
+.atom-toast__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.atom-toast__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.atom-toast__message {
+  margin: 0;
+}
+
+.atom-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.atom-toast__close:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-focus-ring);
+}
+
+.atom-toast--berhasil {
+  background-color: var(--color-status-success-bg);
+  border-color: var(--color-status-success);
+  color: var(--color-status-success-text);
+}
+
+.atom-toast--peringatan {
+  background-color: var(--color-status-warning-bg);
+  border-color: var(--color-status-warning);
+  color: var(--color-status-warning-text);
+}
+
+.atom-toast--gagal {
+  background-color: var(--color-status-error-bg);
+  border-color: var(--color-status-error);
+  color: var(--color-status-error-text);
+}
+
+.atom-toast--info {
+  background-color: var(--color-status-info-bg);
+  border-color: var(--color-status-info);
+  color: var(--color-status-info-text);
+}
+
+.atom-toast--utama {
+  background-color: var(--color-primary-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

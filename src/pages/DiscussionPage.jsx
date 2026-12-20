@@ -613,36 +613,6 @@ export function DiscussionPage({
           </div>
         )}
 
-        {/* Panel Simulasi 4 State E11 */}
-        <aside
-          className="page-forum__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E11 Forum Diskusi"
-        >
-          <span className="page-forum__demo-label">Simulasi State E11:</span>
-          <div className="page-forum__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-forum__demo-btn ${
-                  viewState === item.key ? 'page-forum__demo-btn--active' : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => {
-                  setViewState(item.key);
-                  setStatusNotice('');
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );

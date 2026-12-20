@@ -55,14 +55,14 @@ function TaskIcon({ filled = false }) {
         y1="12"
         x2="15"
         y2="12"
-        stroke={filled ? '#FFFFFF' : 'currentColor'}
+        style={{ stroke: filled ? 'var(--color-on-primary)' : 'currentColor' }}
       />
       <line
         x1="9"
         y1="16"
         x2="13"
         y2="16"
-        stroke={filled ? '#FFFFFF' : 'currentColor'}
+        style={{ stroke: filled ? 'var(--color-on-primary)' : 'currentColor' }}
       />
     </svg>
   );
@@ -130,6 +130,9 @@ export function NavigationShell({ activeNav, onNavigate, logoSrc = '' }) {
           <img
             src={logoSrc}
             alt="Logo Untag Surabaya"
+            width="36"
+            height="36"
+            decoding="async"
             className="org-nav__logo"
           />
         )}

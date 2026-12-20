@@ -1,17 +1,62 @@
-import { useEffect, useMemo, useState } from 'react';
-import logoUntag from './assets/logo-untag.png';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import logoUntag from './assets/logo-untag.webp';
+import { AppLayoutTemplate } from './components/templates';
+import { Skeleton } from './components/atoms';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
-import { SearchCoursePage } from './pages/SearchCoursePage';
-import { CoursePreviewPage } from './pages/CoursePreviewPage';
-import { CourseDetailPage } from './pages/CourseDetailPage';
-import { MaterialPage } from './pages/MaterialPage';
-import { QuizPage } from './pages/QuizPage';
-import { TaskListPage } from './pages/TaskListPage';
-import { TaskSubmitPage } from './pages/TaskSubmitPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { DiscussionPage } from './pages/DiscussionPage';
-import { GradesPage } from './pages/GradesPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+/* Muat halaman sekunder secara dinamis (code splitting) agar bundel awal ringan */
+const SearchCoursePage = lazy(() =>
+  import('./pages/SearchCoursePage').then((m) => ({
+    default: m.SearchCoursePage,
+  }))
+);
+const CoursePreviewPage = lazy(() =>
+  import('./pages/CoursePreviewPage').then((m) => ({
+    default: m.CoursePreviewPage,
+  }))
+);
+const CourseDetailPage = lazy(() =>
+  import('./pages/CourseDetailPage').then((m) => ({
+    default: m.CourseDetailPage,
+  }))
+);
+const MaterialPage = lazy(() =>
+  import('./pages/MaterialPage').then((m) => ({
+    default: m.MaterialPage,
+  }))
+);
+const QuizPage = lazy(() =>
+  import('./pages/QuizPage').then((m) => ({
+    default: m.QuizPage,
+  }))
+);
+const TaskListPage = lazy(() =>
+  import('./pages/TaskListPage').then((m) => ({
+    default: m.TaskListPage,
+  }))
+);
+const TaskSubmitPage = lazy(() =>
+  import('./pages/TaskSubmitPage').then((m) => ({
+    default: m.TaskSubmitPage,
+  }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({
+    default: m.ProfilePage,
+  }))
+);
+const DiscussionPage = lazy(() =>
+  import('./pages/DiscussionPage').then((m) => ({
+    default: m.DiscussionPage,
+  }))
+);
+const GradesPage = lazy(() =>
+  import('./pages/GradesPage').then((m) => ({
+    default: m.GradesPage,
+  }))
+);
 import {
   MOCK_COURSE_CATALOG,
   MOCK_DISCUSSIONS,
@@ -20,6 +65,31 @@ import {
   MOCK_STUDENT,
   MOCK_TASKS,
 } from './data/mockElitagData';
+
+/* Sesi disimpan di sessionStorage (per tab) agar halaman setelah login
+   tetap bisa dimuat ulang, misalnya saat diuji Lighthouse mode Navigation. */
+const SESSION_KEY = 'elitag-session';
+
+function readStoredSession() {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSession(user) {
+  try {
+    if (user) {
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    } else {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    /* penyimpanan tidak tersedia: sesi berlaku di memori saja */
+  }
+}
 
 const ROUTES = {
   LOGIN: '#/masuk',
@@ -52,7 +122,7 @@ function parseHash() {
 
 export default function App() {
   const [location, setLocation] = useState(parseHash);
-  const [sessionUser, setSessionUser] = useState(null);
+  const [sessionUser, setSessionUser] = useState(readStoredSession);
   const [studentProfile, setStudentProfile] = useState(MOCK_STUDENT);
   const [enrolledCourses, setEnrolledCourses] = useState(MOCK_ENROLLED_COURSES);
   const [tasks, setTasks] = useState(MOCK_TASKS);
@@ -67,6 +137,10 @@ export default function App() {
   const [quizResults, setQuizResults] = useState({});
 
   useEffect(() => {
+    writeStoredSession(sessionUser);
+  }, [sessionUser]);
+
+  useEffect(() => {
     if (!window.location.hash) {
       window.location.hash = ROUTES.LOGIN;
     }
@@ -78,6 +152,7 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
 
   const liveAcademicStats = useMemo(() => {
     const completedTasksCount = tasks.filter(
@@ -178,11 +253,12 @@ export default function App() {
   }
 
   function handleToggleMaterialComplete(materialId) {
-    setCompletedMaterialIds((prev) =>
-      prev.includes(materialId)
+    setCompletedMaterialIds((prev) => {
+      const exists = prev.includes(materialId);
+      return exists
         ? prev.filter((id) => id !== materialId)
-        : [...prev, materialId]
-    );
+        : [...prev, materialId];
+    });
   }
 
   function handleOpenTasksFromCourse(course) {
@@ -211,9 +287,16 @@ export default function App() {
   }
 
   function handleSubmitQuiz(resultSummary) {
+    const activeCourse =
+      selectedCourse || enrolledCourses[0] || MOCK_COURSE_CATALOG[0];
     setQuizResults((prev) => ({
       ...prev,
-      [resultSummary.quizId]: resultSummary,
+      [resultSummary.quizId]: {
+        ...resultSummary,
+        courseId: activeCourse.id,
+        courseCode: activeCourse.code,
+        courseName: activeCourse.title,
+      },
     }));
   }
 
@@ -263,30 +346,31 @@ export default function App() {
     );
   }
 
+  let activeScreen = null;
+
   /* Halaman E01 Masuk */
   if (!sessionUser || location.path === ROUTES.LOGIN) {
-    return (
+    activeScreen = (
       <LoginPage logoSrc={logoUntag} onLoginSuccess={handleLoginSuccess} />
     );
-  }
-
-  /* Halaman E02 Beranda */
-  if (location.path === ROUTES.HOME) {
-    return (
+  } else if (location.path === ROUTES.HOME) {
+    /* Halaman E02 Beranda */
+    activeScreen = (
       <HomePage
         studentName={studentProfile.name}
+        enrolledCourses={enrolledCourses}
+        tasks={tasks}
         logoSrc={logoUntag}
         onNavigate={navigate}
         onOpenCourse={handleOpenCourse}
         onOpenTaskSubmit={handleOpenTaskSubmit}
       />
     );
-  }
-
-  /* Halaman E03 Cari Mata Kuliah */
-  if (location.path === ROUTES.SEARCH) {
-    return (
+  } else if (location.path === ROUTES.SEARCH) {
+    /* Halaman E03 Cari Mata Kuliah */
+    activeScreen = (
       <SearchCoursePage
+        key={location.query}
         initialQuery={location.query}
         enrolledCourseIds={enrolledCourses.map((course) => course.id)}
         logoSrc={logoUntag}
@@ -294,16 +378,14 @@ export default function App() {
         onSelectCourse={handleOpenCoursePreview}
       />
     );
-  }
-
-  /* Halaman E04 Pratinjau dan Gabung Kelas */
-  if (location.path === ROUTES.COURSE_PREVIEW) {
+  } else if (location.path === ROUTES.COURSE_PREVIEW) {
+    /* Halaman E04 Pratinjau dan Gabung Kelas */
     const previewCourse = selectedCourse || MOCK_COURSE_CATALOG[0];
     const isAlreadyEnrolled = enrolledCourses.some(
       (item) => item.id === previewCourse.id
     );
 
-    return (
+    activeScreen = (
       <CoursePreviewPage
         course={previewCourse}
         isEnrolled={isAlreadyEnrolled}
@@ -314,16 +396,15 @@ export default function App() {
         onOpenCourse={handleOpenCourse}
       />
     );
-  }
-
-  /* Halaman E05 Halaman Kelas */
-  if (location.path === ROUTES.COURSE_DETAIL) {
+  } else if (location.path === ROUTES.COURSE_DETAIL) {
+    /* Halaman E05 Halaman Kelas */
     const activeCourse =
       selectedCourse || enrolledCourses[0] || MOCK_COURSE_CATALOG[0];
 
-    return (
+    activeScreen = (
       <CourseDetailPage
         course={activeCourse}
+        completedMaterialIds={completedMaterialIds}
         logoSrc={logoUntag}
         onNavigate={navigate}
         onBack={() => navigate(ROUTES.HOME)}
@@ -335,15 +416,13 @@ export default function App() {
         onLeaveCourse={handleLeaveCourse}
       />
     );
-  }
-
-  /* Halaman E06 Materi Pertemuan */
-  if (location.path === ROUTES.MATERIAL) {
+  } else if (location.path === ROUTES.MATERIAL) {
+    /* Halaman E06 Materi Pertemuan */
     const activeCourse =
       selectedCourse || enrolledCourses[0] || MOCK_COURSE_CATALOG[0];
     const materialId = selectedActivity?.id || 'act-pw-m1';
 
-    return (
+    activeScreen = (
       <MaterialPage
         course={activeCourse}
         material={selectedActivity}
@@ -354,15 +433,13 @@ export default function App() {
         onToggleComplete={handleToggleMaterialComplete}
       />
     );
-  }
-
-  /* Halaman E09 Pengerjaan Kuis */
-  if (location.path === ROUTES.QUIZ) {
+  } else if (location.path === ROUTES.QUIZ) {
+    /* Halaman E09 Pengerjaan Kuis */
     const activeCourse =
       selectedCourse || enrolledCourses[0] || MOCK_COURSE_CATALOG[0];
     const quizId = selectedActivity?.id || 'act-pw-q1';
 
-    return (
+    activeScreen = (
       <QuizPage
         key={quizId}
         course={activeCourse}
@@ -374,21 +451,18 @@ export default function App() {
         onSubmitQuiz={handleSubmitQuiz}
       />
     );
-  }
-
-  /* Halaman E11 Forum Diskusi (#/kelas/diskusi, #/diskusi, atau #/forum) */
-  const isForumRoute =
+  } else if (
     location.path === ROUTES.FORUM ||
     location.path === ROUTES.FORUM_ALT ||
-    location.path === ROUTES.FORUM_LEGACY;
-
-  if (isForumRoute) {
+    location.path === ROUTES.FORUM_LEGACY
+  ) {
+    /* Halaman E11 Forum Diskusi (#/kelas/diskusi, #/diskusi, atau #/forum) */
     const activeCourse =
       selectedCourse || enrolledCourses[0] || MOCK_COURSE_CATALOG[0];
     const courseThreads =
       discussionsByCourse[activeCourse.id] || discussionsByCourse.default;
 
-    return (
+    activeScreen = (
       <DiscussionPage
         key={activeCourse.id}
         course={activeCourse}
@@ -400,22 +474,21 @@ export default function App() {
         onThreadsChange={handleThreadsChange}
       />
     );
-  }
-
-  /* Halaman E12 Nilai & Umpan Balik (#/nilai atau #/kelas/nilai) */
-  const isGradesRoute =
-    location.path === ROUTES.GRADES || location.path === ROUTES.COURSE_GRADES;
-
-  if (isGradesRoute) {
+  } else if (
+    location.path === ROUTES.GRADES ||
+    location.path === ROUTES.COURSE_GRADES
+  ) {
+    /* Halaman E12 Nilai & Umpan Balik (#/nilai atau #/kelas/nilai) */
     const fromCourse = location.path === ROUTES.COURSE_GRADES;
     const initialCourseId = fromCourse
       ? selectedCourse?.id || 'mk-pw-01'
       : 'semua';
 
-    return (
+    activeScreen = (
       <GradesPage
         key={initialCourseId}
         grades={MOCK_GRADES}
+        quizResults={quizResults}
         initialCourseId={initialCourseId}
         fromCourse={fromCourse}
         logoSrc={logoUntag}
@@ -424,12 +497,11 @@ export default function App() {
         onBackToHome={() => navigate(ROUTES.HOME)}
       />
     );
-  }
-
-  /* Halaman E07 Daftar Tugas & Tenggat */
-  if (location.path === ROUTES.TASKS) {
-    return (
+  } else if (location.path === ROUTES.TASKS) {
+    /* Halaman E07 Daftar Tugas & Tenggat */
+    activeScreen = (
       <TaskListPage
+        key={location.courseFilter}
         tasks={tasks}
         initialCourseFilter={location.courseFilter}
         logoSrc={logoUntag}
@@ -438,21 +510,18 @@ export default function App() {
         onOpenQuiz={handleOpenQuizFromTasks}
       />
     );
-  }
-
-  /* Halaman E08 Detail & Pengumpulan Tugas (#/tugas/kumpul atau #/tugas/:id) */
-  const isTaskSubmitRoute =
+  } else if (
     location.path === ROUTES.TASK_SUBMIT ||
-    location.path.startsWith(`${ROUTES.TASKS}/`);
-
-  if (isTaskSubmitRoute) {
+    location.path.startsWith(`${ROUTES.TASKS}/`)
+  ) {
+    /* Halaman E08 Detail & Pengumpulan Tugas (#/tugas/kumpul atau #/tugas/:id) */
     const slug = location.path.replace(`${ROUTES.TASKS}/`, '');
     const resolvedTaskId =
       slug && slug !== 'kumpul' ? slug : selectedTaskId || tasks[0]?.id;
     const resolvedTask =
       tasks.find((item) => item.id === resolvedTaskId) || tasks[0];
 
-    return (
+    activeScreen = (
       <TaskSubmitPage
         key={resolvedTask.id}
         task={resolvedTask}
@@ -462,17 +531,49 @@ export default function App() {
         onSubmitTask={handleSubmitTask}
       />
     );
+  } else if (location.path === ROUTES.PROFILE) {
+    /* Halaman E10 Profil Mahasiswa & Edit Profil */
+    activeScreen = (
+      <ProfilePage
+        studentProfile={studentProfile}
+        academicStats={liveAcademicStats}
+        logoSrc={logoUntag}
+        onNavigate={navigate}
+        onUpdateProfile={handleUpdateProfile}
+        onLogout={handleLogout}
+      />
+    );
+  } else {
+    /* Rute tidak dikenal */
+    activeScreen = (
+      <NotFoundPage
+        logoSrc={logoUntag}
+        onNavigate={navigate}
+        onGoHome={() => navigate(ROUTES.HOME)}
+      />
+    );
   }
 
-  /* Halaman E10 Profil Mahasiswa & Edit Profil */
-  return (
-    <ProfilePage
-      studentProfile={studentProfile}
-      academicStats={liveAcademicStats}
-      logoSrc={logoUntag}
+  const routeFallback = (
+    <AppLayoutTemplate
+      activeNav="beranda"
       onNavigate={navigate}
-      onUpdateProfile={handleUpdateProfile}
-      onLogout={handleLogout}
-    />
+      logoSrc={logoUntag}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 'var(--space-16)',
+        }}
+        aria-busy="true"
+        aria-label="Memuat halaman"
+      >
+        <Skeleton variant="text" width="45%" height="28px" />
+        <Skeleton variant="rect" width="100%" height="160px" />
+      </div>
+    </AppLayoutTemplate>
   );
+
+  return <Suspense fallback={routeFallback}>{activeScreen}</Suspense>;
 }

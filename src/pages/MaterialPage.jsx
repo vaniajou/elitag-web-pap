@@ -348,35 +348,6 @@ export function MaterialPage({
           </div>
         )}
 
-        {/* Panel Simulasi 4 State E06 */}
-        <aside
-          className="page-material__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E06 Materi Pertemuan"
-        >
-          <span className="page-material__demo-label">Simulasi State E06:</span>
-          <div className="page-material__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-material__demo-btn ${
-                  viewState === item.key
-                    ? 'page-material__demo-btn--active'
-                    : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => setViewState(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );

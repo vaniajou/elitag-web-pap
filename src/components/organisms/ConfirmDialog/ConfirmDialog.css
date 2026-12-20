@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--grid-margin);
-  background-color: rgba(20, 16, 30, 0.56);
+  background-color: var(--color-overlay-backdrop);
 }
 
 .org-dialog {

@@ -6,6 +6,7 @@ import { AppLayoutTemplate } from '../components/templates';
 import {
   MOCK_ENROLLED_COURSES,
   MOCK_STUDENT,
+  MOCK_TASKS,
   MOCK_URGENT_DEADLINE,
 } from '../data/mockElitagData';
 import './HomePage.css';
@@ -30,6 +31,8 @@ function ClockIcon() {
 
 export function HomePage({
   studentName = MOCK_STUDENT.name,
+  enrolledCourses = MOCK_ENROLLED_COURSES,
+  tasks = MOCK_TASKS,
   logoSrc = '',
   onNavigate,
   onOpenCourse,
@@ -40,14 +43,55 @@ export function HomePage({
 
   const filteredCourses = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
-    if (!keyword) return MOCK_ENROLLED_COURSES;
-    return MOCK_ENROLLED_COURSES.filter(
+    if (!keyword) return enrolledCourses;
+    return enrolledCourses.filter(
       (course) =>
         course.title.toLowerCase().includes(keyword) ||
         course.lecturer.toLowerCase().includes(keyword) ||
         course.code.toLowerCase().includes(keyword)
     );
-  }, [searchQuery]);
+  }, [searchQuery, enrolledCourses]);
+
+  const urgentDeadline = useMemo(() => {
+    const urgentFromTasks = tasks.find(
+      (item) =>
+        item.type === 'task' &&
+        item.tabGroup === 'mendatang' &&
+        item.isUrgent
+    );
+    if (urgentFromTasks) {
+      return {
+        ...urgentFromTasks,
+        badgeLabel: urgentFromTasks.remainingTimeText || 'Sisa 2 jam',
+      };
+    }
+
+    const nextPendingTask = tasks.find(
+      (item) =>
+        item.type === 'task' &&
+        item.tabGroup === 'mendatang' &&
+        item.status === 'Belum Dikumpulkan'
+    );
+    if (nextPendingTask) {
+      return {
+        ...nextPendingTask,
+        badgeLabel: nextPendingTask.remainingTimeText || 'Segera Berakhir',
+      };
+    }
+
+    const defaultTask = tasks.find(
+      (item) => item.id === MOCK_URGENT_DEADLINE.id
+    );
+    if (defaultTask && defaultTask.tabGroup === 'selesai') {
+      return {
+        ...defaultTask,
+        badgeLabel: 'Sudah Dikumpulkan',
+        isSubmitted: true,
+      };
+    }
+
+    return MOCK_URGENT_DEADLINE;
+  }, [tasks]);
 
   function handleRetry() {
     setViewState('loading');
@@ -112,31 +156,36 @@ export function HomePage({
               <article className="page-home__deadline-card">
                 <div className="page-home__deadline-info">
                   <div className="page-home__deadline-badge">
-                    <Badge tone="utama" icon={<ClockIcon />}>
-                      {MOCK_URGENT_DEADLINE.badgeLabel}
+                    <Badge
+                      tone={urgentDeadline.isSubmitted ? 'berhasil' : 'utama'}
+                      icon={<ClockIcon />}
+                    >
+                      {urgentDeadline.badgeLabel}
                     </Badge>
                   </div>
 
                   <h3 className="page-home__deadline-title">
-                    {MOCK_URGENT_DEADLINE.title}
+                    {urgentDeadline.title}
                   </h3>
 
                   <p className="page-home__deadline-course">
-                    {MOCK_URGENT_DEADLINE.courseName}
+                    {urgentDeadline.courseName}
                   </p>
 
                   <p className="page-home__deadline-due">
-                    {MOCK_URGENT_DEADLINE.dueDateText}
+                    {urgentDeadline.dueDateText}
                   </p>
                 </div>
 
                 <div className="page-home__deadline-action">
                   <Button
-                    variant="primer"
+                    variant={urgentDeadline.isSubmitted ? 'sekunder' : 'primer'}
                     fullWidthMobile
-                    onClick={() => onOpenTaskSubmit?.(MOCK_URGENT_DEADLINE)}
+                    onClick={() => onOpenTaskSubmit?.(urgentDeadline)}
                   >
-                    Kumpulkan Tugas
+                    {urgentDeadline.isSubmitted
+                      ? 'Lihat Pengumpulan'
+                      : 'Kumpulkan Tugas'}
                   </Button>
                 </div>
               </article>
@@ -153,33 +202,6 @@ export function HomePage({
           onRetry={handleRetry}
         />
 
-        {/* Panel Simulasi 4 State E02 untuk pengujian & presentasi EAS */}
-        <aside
-          className="page-home__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E02 Beranda"
-        >
-          <span className="page-home__demo-label">Simulasi State E02:</span>
-          <div className="page-home__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-home__demo-btn ${
-                  viewState === item.key ? 'page-home__demo-btn--active' : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => setViewState(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );

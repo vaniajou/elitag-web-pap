@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '../components/atoms';
 import { FormField } from '../components/molecules';
 import { AuthTemplate } from '../components/templates';
+import { MOCK_STUDENT } from '../data/mockElitagData';
 import './LoginPage.css';
 
 /* Ikon garis (outline) agar bobot visual seimbang dengan teks input */
@@ -152,6 +153,7 @@ export function LoginPage({ onLoginSuccess, logoSrc = '' }) {
     if (formFeedback) setFormFeedback('');
   }
 
+
   function handleSubmit(event) {
     event.preventDefault();
     const validationErrors = validateLoginForm(identifier, password);
@@ -183,34 +185,12 @@ export function LoginPage({ onLoginSuccess, logoSrc = '' }) {
     window.setTimeout(() => {
       setIsLoading(false);
       onLoginSuccess?.({
-        identifier: 'mahasiswa.contoh@untag-sby.ac.id',
+        identifier: MOCK_STUDENT.email,
         method: 'google',
       });
     }, 900);
   }
 
-  /* Helper simulasi cepat untuk memperagakan 3 state Figma saat demo */
-  function applySimulation(mode) {
-    setFormFeedback('');
-    if (mode === 'normal') {
-      setIsLoading(false);
-      setIdentifier('');
-      setPassword('');
-      setErrors({});
-    } else if (mode === 'galat') {
-      setIsLoading(false);
-      setIdentifier('146240001'); // Data contoh 9 angka
-      setPassword('sandi123');
-      setErrors({
-        identifier: 'NIM harus 10 angka (kurang 1 angka)',
-      });
-    } else if (mode === 'memuat') {
-      setIdentifier('1462400001'); // Data contoh 10 angka
-      setPassword('sandi123');
-      setErrors({});
-      setIsLoading(true);
-    }
-  }
 
   return (
     <AuthTemplate logoSrc={logoSrc}>
@@ -326,37 +306,6 @@ export function LoginPage({ onLoginSuccess, logoSrc = '' }) {
             Butuh bantuan?
           </button>
         </footer>
-
-        {/* Panel pratinjau cepat untuk keperluan demo state E01 */}
-        <div
-          className="page-login__demo-bar"
-          aria-label="Simulasi keadaan layar E01"
-        >
-          <span className="page-login__demo-label">Simulasi State E01:</span>
-          <div className="page-login__demo-actions">
-            <button
-              type="button"
-              className="page-login__demo-btn"
-              onClick={() => applySimulation('normal')}
-            >
-              Normal
-            </button>
-            <button
-              type="button"
-              className="page-login__demo-btn"
-              onClick={() => applySimulation('galat')}
-            >
-              Galat
-            </button>
-            <button
-              type="button"
-              className="page-login__demo-btn"
-              onClick={() => applySimulation('memuat')}
-            >
-              Memuat
-            </button>
-          </div>
-        </div>
       </section>
     </AuthTemplate>
   );

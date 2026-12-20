@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FilterChipGroup, SearchBar } from '../components/molecules';
 import { SearchCourseList } from '../components/organisms';
 import { AppLayoutTemplate } from '../components/templates';
@@ -21,11 +21,6 @@ export function SearchCoursePage({
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState('semua');
   const [viewState, setViewState] = useState('normal'); // 'normal' | 'loading' | 'empty' | 'error'
-
-  useEffect(() => {
-    setQuery(initialQuery);
-    setViewState('normal');
-  }, [initialQuery]);
 
   const filteredCourses = useMemo(() => {
     const keyword = query.trim().toLowerCase();
@@ -72,24 +67,6 @@ export function SearchCoursePage({
     }, 700);
   }
 
-  /* Helper simulasi 4 state sesuai file desain Figma E03 */
-  function applySimulation(mode) {
-    if (mode === 'normal') {
-      setQuery('');
-      setSelectedCategory('semua');
-      setViewState('normal');
-    } else if (mode === 'loading') {
-      setQuery('');
-      setViewState('loading');
-    } else if (mode === 'empty') {
-      setQuery('Pemweb');
-      setSelectedCategory('semua');
-      setViewState('empty');
-    } else if (mode === 'error') {
-      setQuery('Pemweb');
-      setViewState('error');
-    }
-  }
 
   const effectiveStatus =
     viewState === 'normal' && filteredCourses.length === 0
@@ -125,6 +102,12 @@ export function SearchCoursePage({
               onChange={handleCategoryChange}
             />
           </div>
+
+          {effectiveStatus === 'normal' && (
+            <p className="page-search__count" role="status">
+              Menampilkan {filteredCourses.length} mata kuliah
+            </p>
+          )}
         </header>
 
         <SearchCourseList
@@ -137,33 +120,6 @@ export function SearchCoursePage({
           onRetry={handleRetry}
         />
 
-        {/* Panel Simulasi 4 State E03 untuk pengujian & demo EAS */}
-        <aside
-          className="page-search__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E03 Cari Mata Kuliah"
-        >
-          <span className="page-search__demo-label">Simulasi State E03:</span>
-          <div className="page-search__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-search__demo-btn ${
-                  viewState === item.key ? 'page-search__demo-btn--active' : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => applySimulation(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );

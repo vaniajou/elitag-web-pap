@@ -89,6 +89,7 @@ function GradeSkeletonCard() {
 
 export function GradesPage({
   grades = MOCK_GRADES,
+  quizResults = {},
   initialCourseId = 'mk-pw-01',
   fromCourse = false,
   logoSrc = '',
@@ -102,9 +103,59 @@ export function GradesPage({
   );
   const [selectedCategory, setSelectedCategory] = useState('semua');
 
+  const mergedGrades = useMemo(() => {
+    const resultEntries = Object.values(quizResults || {});
+    if (resultEntries.length === 0) return grades;
+
+    const updated = grades.map((item) => {
+      if (item.id === 'grade-pw-02' && quizResults['act-pw-q1']) {
+        const res = quizResults['act-pw-q1'];
+        return {
+          ...item,
+          score: res.score,
+          status: 'Dinilai',
+          gradedAt: 'Dinilai otomatis baru saja',
+          feedback: res.passed
+            ? 'Hasil kuis telah memenuhi batas kelulusan. Pertahankan pemahaman Anda.'
+            : 'Perlu meninjau ulang pembahasan soal pada halaman Kuis.',
+        };
+      }
+      return item;
+    });
+
+    resultEntries.forEach((res) => {
+      if (res.quizId === 'act-pw-q1') return;
+      const alreadyExists = updated.some(
+        (g) => g.id === `grade-${res.quizId}`
+      );
+      if (!alreadyExists) {
+        updated.unshift({
+          id: `grade-${res.quizId}`,
+          courseId: res.courseId || 'mk-pw-01',
+          courseCode: res.courseCode || 'IF201',
+          courseName: res.courseName || 'Pemrograman Web',
+          semester: 'Semester Ganjil',
+          category: 'Kuis',
+          title: res.quizTitle,
+          weight: 15,
+          score: res.score,
+          maxScore: 100,
+          status: 'Dinilai',
+          gradedAt: 'Dinilai otomatis baru saja',
+          graderName: 'Sistem ELITAG',
+          feedback: res.passed
+            ? 'Skor kuis memenuhi batas kelulusan.'
+            : 'Disarankan mempelajari kembali materi terkait.',
+        });
+      }
+    });
+
+    return updated;
+  }, [grades, quizResults]);
+
   const courseOptions = useMemo(() => {
     const map = new Map();
-    grades.forEach((item) => {
+    mergedGrades.forEach((item) => {
       if (!map.has(item.courseId)) {
         map.set(item.courseId, `${item.courseName} (${item.courseCode})`);
       }
@@ -113,17 +164,17 @@ export function GradesPage({
       { value: 'semua', label: 'Semua Mata Kuliah' },
       ...Array.from(map.entries()).map(([value, label]) => ({ value, label })),
     ];
-  }, [grades]);
+  }, [mergedGrades]);
 
   const filteredGrades = useMemo(() => {
-    return grades.filter((item) => {
+    return mergedGrades.filter((item) => {
       const matchesCourse =
         selectedCourseId === 'semua' || item.courseId === selectedCourseId;
       const matchesCategory =
         selectedCategory === 'semua' || item.category === selectedCategory;
       return matchesCourse && matchesCategory;
     });
-  }, [grades, selectedCourseId, selectedCategory]);
+  }, [mergedGrades, selectedCourseId, selectedCategory]);
 
   const summary = useMemo(() => {
     const gradedItems = filteredGrades.filter(
@@ -169,6 +220,9 @@ export function GradesPage({
     setSelectedCategory('semua');
     setViewState('normal');
   }
+
+  const hasCustomFilter =
+    selectedCourseId !== 'semua' || selectedCategory !== 'semua';
 
   const effectiveStatus =
     viewState === 'normal' && filteredGrades.length === 0 ? 'empty' : viewState;
@@ -219,14 +273,12 @@ export function GradesPage({
             title="Belum Ada Nilai yang Tersedia"
             description="Nilai tugas, kuis, maupun ujian akan tampil di sini setelah dosen menyelesaikan penilaian."
             actionLabel={
-              viewState !== 'empty' &&
-              (selectedCourseId !== 'semua' || selectedCategory !== 'semua')
+              viewState !== 'empty' && hasCustomFilter
                 ? 'Tampilkan Semua Nilai'
                 : 'Kembali ke Beranda'
             }
             onAction={
-              viewState !== 'empty' &&
-              (selectedCourseId !== 'semua' || selectedCategory !== 'semua')
+              viewState !== 'empty' && hasCustomFilter
                 ? handleResetFilters
                 : onBackToHome
             }
@@ -236,7 +288,7 @@ export function GradesPage({
         {/* State Data: Normal */}
         {effectiveStatus === 'normal' && (
           <>
-            {/* Kartu Ringkasan Indeks & Rata-Rata Nilai (Sesuai E12 - Nilai & Umpan Balik.pdf) */}
+            {/* Kartu Ringkasan Indeks & Rata-Rata Nilai */}
             <section
               className="page-grades__summary-card"
               aria-labelledby="grades-summary-heading"
@@ -272,6 +324,15 @@ export function GradesPage({
               </div>
 
               <div className="page-grades__summary-actions">
+                {hasCustomFilter && (
+                  <Button
+                    variant="tersier"
+                    size="sm"
+                    onClick={handleResetFilters}
+                  >
+                    Reset Filter
+                  </Button>
+                )}
                 {fromCourse && (
                   <Button
                     variant="sekunder"
@@ -396,33 +457,6 @@ export function GradesPage({
           </>
         )}
 
-        {/* Panel Simulasi 4 State E12 */}
-        <aside
-          className="page-grades__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E12 Nilai & Umpan Balik"
-        >
-          <span className="page-grades__demo-label">Simulasi State E12:</span>
-          <div className="page-grades__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-grades__demo-btn ${
-                  viewState === item.key ? 'page-grades__demo-btn--active' : ''
-                }`}
-                aria-pressed={viewState === item.key}
-                onClick={() => setViewState(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );

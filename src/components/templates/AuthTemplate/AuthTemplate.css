@@ -33,8 +33,7 @@
   justify-content: center;
 }
 
-.tpl-auth__logo-img,
-.tpl-auth__emblem-svg {
+.tpl-auth__logo-img {
   width: 100%;
   height: 100%;
   object-fit: contain;

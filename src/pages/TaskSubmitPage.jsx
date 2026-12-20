@@ -101,9 +101,6 @@ export function TaskSubmitPage({
     activeTask.status === 'Sudah Dikumpulkan' || activeTask.status === 'Dinilai';
   const latestHistory = activeTask.submissionHistory?.[0] || null;
 
-  const [simState, setSimState] = useState(
-    hasExistingSubmission ? 'normal' : 'empty'
-  ); // 'normal' | 'loading' | 'empty' | 'error'
   const [selectedFile, setSelectedFile] = useState(
     latestHistory
       ? {
@@ -149,7 +146,6 @@ export function TaskSubmitPage({
     if (!isExtensionValid) {
       setSelectedFile(null);
       setIsUploading(false);
-      setSimState('error');
       setUploadError(
         `Format berkas "${file.name}" tidak didukung. Gunakan berkas berformat ${allowedExtensions.join(', ')}.`
       );
@@ -159,7 +155,6 @@ export function TaskSubmitPage({
     if (sizeInMB > maxSizeMB) {
       setSelectedFile(null);
       setIsUploading(false);
-      setSimState('error');
       setUploadError(
         `Ukuran berkas terlalu besar (${sizeInMB.toFixed(1)} MB). Maksimal ukuran berkas adalah ${maxSizeMB} MB.`
       );
@@ -169,7 +164,6 @@ export function TaskSubmitPage({
     setUploadError('');
     setIsUploading(false);
     setUploadProgress(0);
-    setSimState('normal');
     setSelectedFile({
       name: file.name,
       sizeText: formatFileSize(file.size),
@@ -184,7 +178,6 @@ export function TaskSubmitPage({
     setIsUploading(false);
     setUploadProgress(0);
     setSuccessBanner('');
-    setSimState('empty');
   }
 
   function handleSubmit(event) {
@@ -192,7 +185,6 @@ export function TaskSubmitPage({
     setSuccessBanner('');
 
     if (!selectedFile) {
-      setSimState('error');
       setUploadError(
         'Pilih minimal satu berkas tugas terlebih dahulu sebelum menyerahkan tugas.'
       );
@@ -202,7 +194,6 @@ export function TaskSubmitPage({
     clearActiveTimer();
     setUploadError('');
     setIsUploading(true);
-    setSimState('loading');
     setUploadProgress(20);
 
     let progress = 20;
@@ -212,7 +203,6 @@ export function TaskSubmitPage({
         clearActiveTimer();
         setUploadProgress(100);
         setIsUploading(false);
-        setSimState('normal');
 
         const submittedAt = formatNowWib();
         const nextVersion = (activeTask.submissionHistory?.length || 0) + 1;
@@ -240,47 +230,6 @@ export function TaskSubmitPage({
     }, 260);
   }
 
-  /* Helper simulasi 4 state E08 sesuai desain Figma & ketentuan ETS */
-  function applySimulation(mode) {
-    clearActiveTimer();
-    setSuccessBanner('');
-
-    if (mode === 'normal') {
-      setIsUploading(false);
-      setUploadProgress(0);
-      setUploadError('');
-      setSelectedFile({
-        name: latestHistory?.fileName || 'Tugas1_UIUX_Raka.pdf',
-        sizeText: latestHistory?.fileSize || '2,4 MB',
-        statusText: 'Siap kirim',
-      });
-      setSimState('normal');
-    } else if (mode === 'loading') {
-      setUploadError('');
-      setSelectedFile({
-        name: latestHistory?.fileName || 'Tugas1_UIUX_Raka.pdf',
-        sizeText: latestHistory?.fileSize || '2,4 MB',
-        statusText: 'Mengunggah',
-      });
-      setUploadProgress(65);
-      setIsUploading(true);
-      setSimState('loading');
-    } else if (mode === 'empty') {
-      setIsUploading(false);
-      setUploadProgress(0);
-      setUploadError('');
-      setSelectedFile(null);
-      setSimState('empty');
-    } else if (mode === 'error') {
-      setIsUploading(false);
-      setUploadProgress(0);
-      setSelectedFile(null);
-      setUploadError(
-        `Ukuran berkas terlalu besar (14,2 MB). Maksimal ukuran berkas adalah ${maxSizeMB} MB.`
-      );
-      setSimState('error');
-    }
-  }
 
   const isGraded = activeTask.status === 'Dinilai';
   const submitButtonLabel = hasExistingSubmission
@@ -552,33 +501,6 @@ export function TaskSubmitPage({
           </aside>
         </div>
 
-        {/* Panel Simulasi 4 State E08 (Normal/Terisi, Loading/Mengunggah, Kosong, Galat) */}
-        <aside
-          className="page-submit__demo-bar"
-          aria-label="Simulasi 4 keadaan data halaman E08 Pengumpulan Tugas"
-        >
-          <span className="page-submit__demo-label">Simulasi State E08:</span>
-          <div className="page-submit__demo-actions">
-            {[
-              { key: 'normal', label: 'Normal' },
-              { key: 'loading', label: 'Loading' },
-              { key: 'empty', label: 'Kosong' },
-              { key: 'error', label: 'Galat' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`page-submit__demo-btn ${
-                  simState === item.key ? 'page-submit__demo-btn--active' : ''
-                }`}
-                aria-pressed={simState === item.key}
-                onClick={() => applySimulation(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
       </div>
     </AppLayoutTemplate>
   );
